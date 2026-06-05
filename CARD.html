@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D SVG 會員卡翻轉動畫</title>
+    <style>
+        /* --- 頁面基礎樣式 --- */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* --- 3D 翻轉容器 --- */
+        .card-container {
+            width: 350px;
+            height: 200px;
+            perspective: 1000px; /* 定義 3D 透視距離 */
+            cursor: pointer;
+        }
+
+        /* --- 卡片主體 (包裹正反面) --- */
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); /* 翻轉過場動畫 */
+            transform-style: preserve-3d; /* 保持子元素的 3D 空間 */
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* --- 滑鼠停在容器上時，翻轉卡片 --- */
+        .card-container:hover .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* --- 正反面共有樣式 --- */
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* 隱藏背面，防止翻轉時穿透 */
+            backface-visibility: hidden;
+            border-radius: 15px;
+            overflow: hidden; /* 確保 SVG 不超出邊框 */
+            background-color: #fff;
+        }
+
+        /* --- 卡片正面樣式 --- */
+        .card-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* 正面漸層色 */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* --- 卡片背面樣式 --- */
+        .card-back {
+            background-color: #2c3e50; /* 背面深色 */
+            color: #ecf0f1;
+            transform: rotateY(180deg); /* 初始狀態先翻轉 180 度 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- SVG 內容樣式 --- */
+        .card-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- 背面 SVG 動畫樣式 --- */
+        #member-number-box {
+            stroke-dasharray: 600; /* 設定線條總長度 (需要大於矩形周長) */
+            stroke-dashoffset: 600; /* 初始偏移量設為總長度，使其隱藏 */
+            transition: stroke-dashoffset 1s ease-in-out 0.5s; /* 動畫效果，延遲 0.5s 等翻轉完成 */
+        }
+
+        /* 當卡片翻轉到背面時，觸發框框動畫 */
+        .card-container:hover #member-number-box {
+            stroke-dashoffset: 0; /* 偏移量歸零，顯示線條 */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <div class="card-inner">
+            
+            <div class="card-front">
+                <svg class="card-svg" viewBox="0 0 350 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ffffff11;stop-opacity:0.1" />
+                            <stop offset="100%" style="stop-color:#ffffff00;stop-opacity:0" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="350" height="200" rx="15" fill="url(#grad1)" />
+                    <circle cx="300" cy="50" r="80" fill="url(#grad1)" />
+                    
+                    <text x="20" y="40" font-family="Verdana" font-size="24" fill="white" font-weight="bold">PREMIUM</text>
+                    <text x="20" y="65" font-family="Verdana" font-size="14" fill="#ddd">MEMBER CARD</text>
+                    
+                    <rect x="20" y="100" width="50" height="40" rx="5" fill="#f1c40f" opacity="0.8"/>
+                    <line x1="20" y1="113" x2="70" y2="113" stroke="#b7950b" stroke-width="1"/>
+                    <line x1="20" y1="126" x2="70" y2="126" stroke="#b7950b" stroke-width="1"/>
+                    <line x1="45" y1="100" x2="45" y2="140" stroke="#b7950b" stroke-width="1"/>
+
+                    <text x="20" y="180" font-family="Courier New" font-size="18" fill="white" letter-spacing="2">LEE SHIAO-MING</text>
+                </svg>
+            </div>
+
+            <div class="card-back">
+                <svg class="card-svg" viewBox="0 0 350 200" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="0" y="30" width="350" height="40" fill="#1a252f" />
+                    
+                    <rect x="20" y="90" width="220" height="30" fill="white" rx="3"/>
+                    <text x="30" y="110" font-family="Verdana" font-size="12" fill="#7f8c8d" font-style="italic">Authorized Signature</text>
+                    
+                    <rect x="260" y="90" width="70" height="30" fill="#e74c3c" rx="3"/>
+                    <text x="295" y="112" text-anchor="middle" font-family="Courier New" font-size="18" fill="white" font-weight="bold">888</text>
+
+                    <text x="175" y="170" text-anchor="middle" font-family="Courier New" font-size="28" fill="#f1c40f" font-weight="bold" letter-spacing="5">
+                        <tspan id="member-id-text">123 456</tspan>
+                    </text>
+                    
+                    <rect id="member-number-box" x="80" y="140" width="190" height="45" rx="5" 
+                          fill="none" stroke="#f1c40f" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
